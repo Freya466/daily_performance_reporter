@@ -1,0 +1,90 @@
+# mini_reporter
+
+A clean, modular data reporting pipeline designed to automatically fetch, normalize, and format daily metrics into executive-ready dashboards. It compiles data dynamically into responsive HTML emails and PDF attachments, archiving a permanent record in storage before securely distributing the packages to end-users.
+
+## Workflow Architecture
+The project utilizes a decoupled, layered architecture to maintain clear segregation of duties across all processing components:
+
+```
+[ Cron / Scheduler ]
+        │
+        ▼
+ ┌───────── Orchestrator (pipeline.py) ──────────────────────────────────────────┐
+ │                                                                               │
+ │  1. Data Fetching       [ Data Layer ] ──> Fetch Raw Data from Data Sources   │
+ │                                                   │                           │
+ │  2. Normalization       [ Data Layer ] ──> Cleans, Scales & Parses Metrics   │
+ │                                                   │                           │
+ │  3. Formatting          [ Formatter ]  ──> Compiles HTML via Config Template  │
+ │                                        ──> Translates HTML to Binary PDF File │
+ │                                                   │                           │
+ │  4. Archiving           [ Storage ]    ──> Persists Timestamps (.html / .pdf) │
+ │                                                   │                           │
+ │  5. Delivery            [ Dist. Layer] ──> Dispatches MIME Bundles via SMTP   │
+ │                                                                               │
+ └───────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+# Prerequisites & Installation
+
+## System Requirements
+
+* Python 3.10 or higher
+* wkhtmltopdf: System utility required by the PDF renderer to convert HTML streams into documents via headless command interfaces.
+
+## Setup Instructions
+
+   1. Install System Dependencies
+      * macOS (Homebrew): brew install wkhtmltopdf
+      * Ubuntu/Debian: sudo apt-get update && sudo apt-get install -y wkhtmltopdf
+      * Windows: Download the official installer from the [wkhtmltopdf downloads page](https://wkhtmltopdf.org/downloads.html) and add its /bin directory path to your system's environment variables.
+
+   2. Clone and Navigate to Project Location
+   
+   ```
+   git clone https://github.com
+   cd mini_reporter
+   ```
+
+   3. Configure Settings
+   Open src/config/templates.py and input your operational mailing settings under the EMAIL_CONFIG block:
+   
+   ```
+   EMAIL_CONFIG = {
+       "sender": "reports@yourcompany.com",
+       "smtp_server": "://yourprovider.com",
+       "smtp_port": 587,
+       "smtp_username": "your_username_here",
+       "smtp_password": "your_password_here"
+   }
+   ```
+
+---
+
+# Usage
+
+## Running the Pipeline Manually
+To execute the pipeline directly and generate a sample test report package, run the top-level execution file:
+
+```
+python main.py
+```
+
+## Automation & Scheduling (Linux Cron Example)
+To configure this pipeline to run automatically every day at 6:00 AM server time, add an entry to your system's crontab environment:
+
+   1. Open your cron editor:
+   
+   ```
+   crontab -e
+   ```
+
+   2. Insert the execution entry mapping to your installation paths:
+   
+   ```
+   0 6 * * * /usr/bin/python3 /path/to/mini_reporter/main.py >> /path/to/mini_reporter/archive/cron_execution.log 2>&1
+   ```
+
+---
