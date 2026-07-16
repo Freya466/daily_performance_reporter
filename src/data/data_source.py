@@ -23,6 +23,8 @@ class DataSource:
                         "max_drawdown": "-2.5%",
                         "annual_return": "10.9%",
                     },
+                ],
+                "Quant L/S Event Driven": [
                     {
                         "product_name": "Beta Fund",
                         "product_strategy": "Relative Value",
@@ -36,7 +38,7 @@ class DataSource:
                         "annual_return": "6.6%",
                     },
                 ],
-                "Quant L/S Event Driven": [
+                "Quant L/S Long Short": [
                     {
                         "product_name": "Gamma Fund",
                         "product_strategy": "Event Driven",
@@ -50,7 +52,7 @@ class DataSource:
                         "annual_return": "5.1%",
                     },
                 ],
-                "Quant L/S Long Short": [
+                "Quant L/S Combined": [
                     {
                         "product_name": "Delta Fund",
                         "product_strategy": "Long Short",
@@ -64,6 +66,5 @@ class DataSource:
                         "annual_return": "7.8%",
                     },
                 ],
-                "Quant L/S Combined": [],
             },
         }

@@ -1,13 +1,9 @@
 enabled_channels:
   - email
 email:
-  sender: reports@yourcompany.com
-  smtp_server: "://yourprovider.com"
-  smtp_port: 587
-  smtp_username: your_username_here
-  smtp_password: your_password_here
+  sender: fchen3617@gmail.com
   recipients:
-    - reports@example.com
+    - freyai88@163.com
 retry:
   max_attempts: 3
   delay_seconds: 10

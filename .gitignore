@@ -12,6 +12,7 @@ ENV/
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyc
 
 # Python build artifacts
 build/
@@ -40,6 +41,7 @@ configs/*secret*
 configs/*private*
 configs/*credentials*
 configs/*password*
+src/config/credentials.yaml
 
 # Authentication/session files
 *.pem
@@ -98,6 +100,7 @@ archives/
 *.xlsx
 *.csv
 *.html
+*.pdf
 
 # Keep report templates/examples
 !reports/templates/

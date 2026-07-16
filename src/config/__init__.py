@@ -14,5 +14,9 @@ def get_distribution_config() -> dict:
     return load_yaml_config("distribution.yaml")
 
 
+def get_credentials_config() -> dict:
+    return load_yaml_config("credentials.yaml")
+
+
 def get_report_config() -> dict:
     return load_yaml_config("report.yaml")

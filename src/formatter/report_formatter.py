@@ -37,7 +37,7 @@ class HTMLFormatter(FormatterInterface):
         html_str = HTML_REPORT_TEMPLATE.render(context)
         return html_str.encode('utf-8')
 
-class PDFFormatter(FormatterInterface):
+class PDFFormatter:
     """
     Robust, production-safe conversion. Leverages headless system binaries 
     (like wkhtmltopdf or weasyprint) rather than fragile, native Python layout scripts.

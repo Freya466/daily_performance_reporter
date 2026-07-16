@@ -1,10 +1,13 @@
 # main.py
 from src.orchestrator.pipeline import ReportPipelineOrchestrator
 from src.distribution.email_distributor import EmailDistributor
+from src.config import get_distribution_config
 
 if __name__ == "__main__":
+    email_config = get_distribution_config()["email"]
+    
     # Define our targeted executive recipient mailing list, repalce with real
-    executives = ["ceo@yourcompany.com", "cfo@yourcompany.com"]
+    executives = email_config["recipients"]
     
     # Instantiate distribution driver component
     email_driver = EmailDistributor()
