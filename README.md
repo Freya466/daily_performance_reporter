@@ -59,12 +59,17 @@ The project utilizes a decoupled, layered architecture to maintain clear segrega
    ```
    distribution.yaml
 
+   enabled_channels:
+      - email
    email:
      sender: reports@yourcompany.com
      recipients:
        - reports@example.com
      run_time: "9:00"
-
+   retry:
+      max_attempts: 3
+      delay_seconds: 10
+   delivery_timeout_seconds: 120
 
    credentials.yaml
    email:
