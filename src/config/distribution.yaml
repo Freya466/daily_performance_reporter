@@ -1,0 +1,14 @@
+enabled_channels:
+  - email
+email:
+  sender: reports@yourcompany.com
+  smtp_server: "://yourprovider.com"
+  smtp_port: 587
+  smtp_username: your_username_here
+  smtp_password: your_password_here
+  recipients:
+    - reports@example.com
+retry:
+  max_attempts: 3
+  delay_seconds: 10
+delivery_timeout_seconds: 120

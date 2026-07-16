@@ -1,0 +1,30 @@
+itle: Daily Performance Report
+version: "1.0"
+section_ordering:
+  - NAV
+  - Quant L/S Event Driven
+  - Quant L/S Long Short
+  - Quant L/S Combined
+visible_columns:
+  - product_name
+  - product_strategy
+  - strategy_structure
+  - nav_date
+  - one_day_return
+  - five_day_return
+  - twenty_day_return
+  - ytd_return
+  - max_drawdown
+  - annual_return
+column_ordering:
+  - product_name
+  - product_strategy
+  - strategy_structure
+  - nav_date
+  - one_day_return
+  - five_day_return
+  - twenty_day_return
+  - ytd_return
+  - max_drawdown
+  - annual_return
+placeholder_values: "-"

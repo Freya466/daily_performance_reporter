@@ -35,11 +35,3 @@ HTML_REPORT_TEMPLATE = """
 </body>
 </html>
 """
-
-EMAIL_CONFIG = {
-    "sender": "reports@yourcompany.com",
-    "smtp_server": "://yourprovider.com",
-    "smtp_port": 587,
-    "smtp_username": "your_username_here",
-    "smtp_password": "your_password_here"
-}

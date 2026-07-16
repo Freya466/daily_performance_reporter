@@ -49,16 +49,17 @@ The project utilizes a decoupled, layered architecture to maintain clear segrega
    ```
 
    3. Configure Settings
-   Open src/config/templates.py and input your operational mailing settings under the EMAIL_CONFIG block:
+   Open src/config/distribution.yaml and input your operational mailing settings under the email block:
    
    ```
-   EMAIL_CONFIG = {
-       "sender": "reports@yourcompany.com",
-       "smtp_server": "://yourprovider.com",
-       "smtp_port": 587,
-       "smtp_username": "your_username_here",
-       "smtp_password": "your_password_here"
-   }
+   email:
+     sender: reports@yourcompany.com
+     smtp_server: "://yourprovider.com"
+     smtp_port: 587
+     smtp_username: your_username_here
+     smtp_password: your_password_here
+     recipients:
+       - reports@example.com
    ```
 
 ---
