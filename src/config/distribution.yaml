@@ -1,9 +1,9 @@
 enabled_channels:
   - email
 email:
-  sender: fchen3617@gmail.com
+  sender: placeholder@example.com
   recipients:
-    - freyai88@163.com
+    - placeholder@example.com
   run_time: "9:00"
 retry:
   max_attempts: 3
