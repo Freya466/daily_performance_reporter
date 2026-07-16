@@ -1,7 +1,9 @@
 # src/formatter/report_formatter.py
 from abc import ABC, abstractmethod
+from datetime import datetime
 import subprocess
-from src.config.templates import HTML_REPORT_TEMPLATE
+from src.config import get_report_config
+from src.config.templates import HTML_REPORT_TEMPLATE, COLUMN_LABELS
 
 class FormatterInterface(ABC):
     @abstractmethod
@@ -10,7 +12,29 @@ class FormatterInterface(ABC):
 
 class HTMLFormatter(FormatterInterface):
     def generate(self, normalized_data: dict) -> bytes:
-        html_str = HTML_REPORT_TEMPLATE.format(**normalized_data)
+        report_cfg = get_report_config()
+
+        columns = [
+            (key, COLUMN_LABELS[key])
+            for key in report_cfg["column_ordering"]
+            if key in report_cfg["visible_columns"]
+        ]
+        sections = [
+            (name, normalized_data.get("sections", {}).get(name, []))
+            for name in report_cfg["section_ordering"]
+        ]
+
+        context = {
+            "report_title": report_cfg["title"],
+            "spec_version": report_cfg["version"],
+            "generation_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "report_date": normalized_data.get("report_date"),
+            "placeholder": report_cfg["placeholder_values"],
+            "columns": columns,
+            "sections": sections,
+        }
+
+        html_str = HTML_REPORT_TEMPLATE.render(context)
         return html_str.encode('utf-8')
 
 class PDFFormatter(FormatterInterface):

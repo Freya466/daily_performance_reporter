@@ -12,3 +12,7 @@ def load_yaml_config(filename: str) -> dict:
 
 def get_distribution_config() -> dict:
     return load_yaml_config("distribution.yaml")
+
+
+def get_report_config() -> dict:
+    return load_yaml_config("report.yaml")

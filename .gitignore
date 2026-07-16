@@ -1,0 +1,188 @@
+# ============================================================
+# Python Environment
+# ============================================================
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Package manager caches
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+
+# ============================================================
+# Environment Variables & Secrets
+# ============================================================
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Secret configuration overrides
+configs/*secret*
+configs/*private*
+configs/*credentials*
+configs/*password*
+
+# Authentication/session files
+*.pem
+*.key
+*.crt
+*.token
+*.cookie
+
+
+# ============================================================
+# IDE / Editor Files
+# ============================================================
+
+# VS Code
+.vscode/
+
+# Cursor
+.cursor/*
+!.cursor/rules/
+!.cursor/context.md
+
+# JetBrains
+.idea/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+
+# ============================================================
+# Runtime Logs
+# ============================================================
+
+logs/
+*.log
+
+# Keep log directory structure if required
+!logs/.gitkeep
+
+
+# ============================================================
+# Generated Reports
+# ============================================================
+
+# Generated report outputs
+reports/generated/
+reports/output/
+
+# Archived reports
+archives/
+
+# Temporary report files
+*.xlsx
+*.csv
+*.html
+
+# Keep report templates/examples
+!reports/templates/
+!reports/examples/
+
+
+# ============================================================
+# Runtime Data
+# ============================================================
+
+# Local extracted data
+data/raw/
+data/cache/
+data/tmp/
+
+# Scraping temporary files
+downloads/
+screenshots/
+*.png
+*.jpg
+
+# Browser automation artifacts
+playwright/
+.selenium/
+
+
+# ============================================================
+# Database Files
+# ============================================================
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Database backups
+*.bak
+
+
+# ============================================================
+# Testing Artifacts
+# ============================================================
+
+.coverage
+htmlcov/
+
+.pytest_cache/
+
+test-results/
+coverage.xml
+
+
+# ============================================================
+# Jupyter Notebook
+# ============================================================
+
+.ipynb_checkpoints/
+
+
+# ============================================================
+# Operating System Temporary Files
+# ============================================================
+
+*.tmp
+*.temp
+*.swp
+*.swo
+
+
+# ============================================================
+# Deployment Artifacts
+# ============================================================
+
+# Local deployment outputs
+deployments/local/
+
+# Docker overrides
+docker-compose.override.yml
+
+
+# ============================================================
+# Keep Required Empty Directories
+# ============================================================
+
+!logs/.gitkeep
+!reports/.gitkeep
+!archives/.gitkeep
+!data/.gitkeep
