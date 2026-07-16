@@ -52,7 +52,8 @@ The project utilizes a decoupled, layered architecture to maintain clear segrega
    ```
 
    3. Configure Settings
-   - Open src/config/distribution.yaml, and create a credentials.yaml. 
+   - Open src/config/distribution.yaml
+   - Create a credentials.yaml 
    - Input your operational mailing settings under the email block:
    
    ```
@@ -83,6 +84,7 @@ To execute the pipeline directly and generate a sample test report package, run 
 ```
 python main.py
 ```
+Follow terminal menu options for either infinite scheduled reporting, or one-time manual execution.
 
 ## Automation & Scheduling (Linux Cron Example)
 To configure this pipeline to run automatically every day at 6:00 AM server time, add an entry to your system's crontab environment:
