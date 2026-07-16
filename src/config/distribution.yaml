@@ -4,6 +4,7 @@ email:
   sender: fchen3617@gmail.com
   recipients:
     - freyai88@163.com
+  run_time: "9:00"
 retry:
   max_attempts: 3
   delay_seconds: 10

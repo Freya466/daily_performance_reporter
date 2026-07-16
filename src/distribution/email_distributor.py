@@ -16,7 +16,7 @@ class EmailDistributor(DistributionInterface):
         email_config = get_distribution_config()["email"]
         smtp_config = get_credentials_config()["email"]
         msg = MIMEMultipart('mixed')
-        msg['Subject'] = "Daily Summary Report" #Change with real
+        msg['Subject'] = "Daily Product Summary" 
         msg['From'] = email_config["sender"]
         msg['To'] = ", ".join(recipients)
 

@@ -6,9 +6,12 @@ A clean, modular data reporting pipeline designed to automatically fetch, normal
 The project utilizes a decoupled, layered architecture to maintain clear segregation of duties across all processing components:
 
 ```
-[ Cron / Scheduler ]
-        │
-        ▼
+    [main]
+      │
+      ▼
+[ Scheduler ]
+      │
+      ▼
  ┌───────── Orchestrator (pipeline.py) ──────────────────────────────────────────┐
  │                                                                               │
  │  1. Data Fetching       [ Data Layer ] ──> Fetch Raw Data from Data Sources   │
@@ -49,17 +52,25 @@ The project utilizes a decoupled, layered architecture to maintain clear segrega
    ```
 
    3. Configure Settings
-   Open src/config/distribution.yaml and input your operational mailing settings under the email block:
+   - Open src/config/distribution.yaml, and create a credentials.yaml. 
+   - Input your operational mailing settings under the email block:
    
    ```
+   distribution.yaml
+
    email:
      sender: reports@yourcompany.com
+     recipients:
+       - reports@example.com
+     run_time: "9:00"
+
+
+   credentials.yaml
+   email:
      smtp_server: "://yourprovider.com"
      smtp_port: 587
      smtp_username: your_username_here
      smtp_password: your_password_here
-     recipients:
-       - reports@example.com
    ```
 
 ---
