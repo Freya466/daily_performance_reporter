@@ -42,6 +42,7 @@ configs/*private*
 configs/*credentials*
 configs/*password*
 src/config/credentials.yaml
+src/config/distribution.yaml
 
 # Authentication/session files
 *.pem
