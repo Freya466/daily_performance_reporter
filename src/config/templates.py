@@ -25,9 +25,10 @@ HTML_REPORT_TEMPLATE = Template("""
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; color: #333; }
+        body { font-family: Arial, "Microsoft YaHei", "SimSun", "Noto Sans CJK SC", sans-serif; margin: 0; padding: 20px; color: #333; }
         .header { font-size: 20px; font-weight: bold; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 5px; }
         .metadata { font-size: 12px; color: #666; margin-bottom: 20px; }
         .section { margin-bottom: 30px; }

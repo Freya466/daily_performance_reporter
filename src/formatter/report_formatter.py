@@ -46,7 +46,17 @@ class PDFFormatter:
         try:
             # We call system tools securely using inputs/outputs piped directly in-memory
             process = subprocess.Popen(
-                ['wkhtmltopdf', '-', '-'], # '-' reads from stdin, outputs to stdout
+                [
+                    'wkhtmltopdf',
+                    '--encoding', 'utf-8',
+                    '--orientation', 'Landscape',
+                    '--page-size', 'A4',
+                    '--margin-top', '10mm',
+                    '--margin-bottom', '10mm',
+                    '--margin-left', '8mm',
+                    '--margin-right', '8mm',
+                    '-', '-',
+                ], # '-' reads from stdin, outputs to stdout
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
             )
             pdf_bytes, _ = process.communicate(input=html_bytes)
