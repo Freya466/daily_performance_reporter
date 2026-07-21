@@ -1,5 +1,5 @@
 title: Daily Performance Report
-version: "1.0"
+version: "2.0"
 section_ordering:
   - 事件驱动
   - 指数增强
@@ -13,7 +13,7 @@ visible_columns:
   - twenty_day_return
   - ytd_return
   - max_drawdown
-  - annual_return
+  - annualized_return
 column_ordering:
   - product_name
   - strategy_structure
@@ -23,5 +23,5 @@ column_ordering:
   - twenty_day_return
   - ytd_return
   - max_drawdown
-  - annual_return
+  - annualized_return
 placeholder_values: "-"

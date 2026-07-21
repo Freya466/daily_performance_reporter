@@ -20,7 +20,7 @@ PERCENT_COLUMNS = {
     "twenty_day_return",
     "ytd_return",
     "max_drawdown",
-    "annual_return",
+    "annualized_return",
 }
 
 

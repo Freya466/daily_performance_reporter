@@ -21,7 +21,7 @@ It specifies **what** the report should contain, not **how** it is generated.
 
 # Specification Version
 
-Current Version: **1.0**
+Current Version: **2.0**
 
 Future modifications to report content should increment the specification version.
 
@@ -92,7 +92,7 @@ Each report section uses the following column layout.
 | 7 | 20-Day Return |
 | 8 | YTD Return |
 | 9 | Max Drawdown |
-| 10 | Annual Return |
+| 10 | Annualized Return |
 
 Every section must use the same column ordering.
 
@@ -111,7 +111,7 @@ Every section must use the same column ordering.
 | 20-Day Return | Twenty-day cumulative return |
 | YTD Return | Year-to-date return |
 | Max Drawdown | Maximum historical drawdown |
-| Annual Return | Annualized return |
+| Annualized Return | Annualized return |
 
 The reporting system does not calculate these values.
 

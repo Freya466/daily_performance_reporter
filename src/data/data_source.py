@@ -1,6 +1,3 @@
-# fetches raw data from the data source
-# passes data into normalizer
-
 from abc import ABC, abstractmethod
 
 
@@ -37,7 +34,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "3.1",
                     "ytd_return": "8.7",
                     "max_drawdown": "-2.5",
-                    "annual_return": "10.9",
+                    "annualized_return": "10.9",
                 },
                 {
                     "product_name": "Beta Fund",
@@ -49,7 +46,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "2.0",
                     "ytd_return": "5.4",
                     "max_drawdown": "-1.8",
-                    "annual_return": "6.6",
+                    "annualized_return": "6.6",
                 },
                 {
                     "product_name": "Gamma Fund",
@@ -61,7 +58,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "1.4",
                     "ytd_return": "4.2",
                     "max_drawdown": "-3.0",
-                    "annual_return": "5.1",
+                    "annualized_return": "5.1",
                 },
                 {
                     "product_name": "Gamma Fund",  # duplicate - should be deduped
@@ -73,7 +70,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "9.9",
                     "ytd_return": "9.9",
                     "max_drawdown": "-9.9",
-                    "annual_return": "9.9",
+                    "annualized_return": "9.9",
                 },
                 {
                     "product_name": "Delta Fund",
@@ -85,7 +82,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "2.7",
                     "ytd_return": "6.3",
                     "max_drawdown": "-2.1",
-                    "annual_return": "7.8",
+                    "annualized_return": "7.8",
                 },
                 {
                     "product_name": "Epsilon Fund",
@@ -97,7 +94,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "3.4",
                     "ytd_return": "7.1",
                     "max_drawdown": "-1.9",
-                    "annual_return": "9.2",
+                    "annualized_return": "9.2",
                 },
                 {
                     "product_name": "Zeta Fund",
@@ -109,7 +106,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "2.2",
                     "ytd_return": "5.5",
                     "max_drawdown": "-2.0",
-                    "annual_return": "6.0",
+                    "annualized_return": "6.0",
                 },
                 {
                     "product_name": "Eta Fund",
@@ -121,7 +118,7 @@ class DataSource(DataSourceInterface):
                     "twenty_day_return": "1.0",
                     "ytd_return": "3.0",
                     "max_drawdown": "-1.0",
-                    "annual_return": "4.0",
+                    "annualized_return": "4.0",
                 },
                 # "混合策略" is intentionally absent - exercises the empty-section path.
             ],

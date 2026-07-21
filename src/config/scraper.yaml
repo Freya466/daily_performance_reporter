@@ -26,4 +26,4 @@ field_map:
   twenty_day_return: twentyDayChange
   ytd_return: ytdChange
   max_drawdown: maxDrawdown
-  annual_return: annualizedReturn
+  annualized_return: annualizedReturn
