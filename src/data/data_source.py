@@ -1,8 +1,18 @@
 # fetches raw data from the data source
 # passes data into normalizer
 
-# replace with real
-class DataSource:
+from abc import ABC, abstractmethod
+
+
+class DataSourceInterface(ABC):
+    @abstractmethod
+    def fetch_raw_data(self) -> dict:
+        pass
+
+
+class DataSource(DataSourceInterface):
+    """Mock data source. Kept for local dev/testing without live scraper access."""
+
     def fetch_raw_data(self) -> dict:
         # Simulate querying a production database or API.
         # Shape mirrors docs/report_spec.md: sections of product rows.

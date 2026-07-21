@@ -53,8 +53,9 @@ The project utilizes a decoupled, layered architecture to maintain clear segrega
 
    3. Configure Settings
    - Open src/config/distribution.yaml
-   - Create a credentials.yaml 
-   - Input your operational mailing settings under the email block:
+   - Open src/config/scraper.yaml (base URL / endpoint paths for the metrics site; confirm login_path and field_map against the real API before first live run)
+   - Create a credentials.yaml
+   - Input your operational mailing and metrics-site login settings:
    
    ```
    distribution.yaml
@@ -72,7 +73,12 @@ The project utilizes a decoupled, layered architecture to maintain clear segrega
      smtp_port: 587
      smtp_username: your_username_here
      smtp_password: your_password_here
+   scraper:
+     email: your_scraper_login_email_here
+     password: your_scraper_password_here
    ```
+
+   Data source: the pipeline pulls daily NAV data live from the company metrics site (`src/data/metrics_scraper.py`), logging in with the `scraper` credentials above and normalizing the result before formatting. The Quant L/S sections have no upstream source yet and render as empty placeholders. A mock `DataSource` (`src/data/data_source.py`) is kept for local dev/testing without live site access.
 
 ---
 

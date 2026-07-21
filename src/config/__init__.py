@@ -20,3 +20,7 @@ def get_credentials_config() -> dict:
 
 def get_report_config() -> dict:
     return load_yaml_config("report.yaml")
+
+
+def get_scraper_config() -> dict:
+    return load_yaml_config("scraper.yaml")

@@ -1,12 +1,27 @@
 # normalizes raw data into a consistent format for reporting
 
-# replace with real and link with data_source
 class DataNormalizer:
     def normalize(self, raw_data: dict) -> dict:
-        # Business logic (currency conversion, return calculations, dedup, etc.)
-        # belongs here once the real data source is wired in. For now the raw
-        # data is already shaped per docs/report_spec.md, so pass it through.
+        sections = {
+            name: self._normalize_rows(rows)
+            for name, rows in raw_data["sections"].items()
+        }
         return {
             "report_date": raw_data["report_date"],
-            "sections": raw_data["sections"],
+            "sections": sections,
         }
+
+    def _normalize_rows(self, rows: list) -> list:
+        seen_products = set()
+        normalized = []
+        for row in rows:
+            cleaned = {
+                key: value.strip() if isinstance(value, str) else value
+                for key, value in row.items()
+            }
+            product_name = cleaned.get("product_name")
+            if product_name in seen_products:
+                continue
+            seen_products.add(product_name)
+            normalized.append(cleaned)
+        return normalized

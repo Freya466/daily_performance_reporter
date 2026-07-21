@@ -89,23 +89,14 @@ logs/
 # Generated Reports
 # ============================================================
 
-# Generated report outputs
-reports/generated/
-reports/output/
-
 # Archived reports
-archives/
+archives/*
 
 # Temporary report files
 *.xlsx
 *.csv
 *.html
 *.pdf
-
-# Keep report templates/examples
-!reports/templates/
-!reports/examples/
-
 
 # ============================================================
 # Runtime Data
@@ -186,6 +177,5 @@ docker-compose.override.yml
 # ============================================================
 
 !logs/.gitkeep
-!reports/.gitkeep
 !archives/.gitkeep
 !data/.gitkeep

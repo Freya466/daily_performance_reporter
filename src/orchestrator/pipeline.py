@@ -1,14 +1,15 @@
 # src/orchestrator/pipeline.py
-from src.data.data_source import DataSource
+from src.data.data_source import DataSourceInterface
+from src.data.metrics_scraper import MetricsSiteScraper
 from src.data.normalizer import DataNormalizer
 from src.formatter.report_formatter import HTMLFormatter, PDFFormatter
 from src.storage.local_storage import ReportStorage
 from src.distribution.email_distributor import DistributionInterface
 
 class ReportPipelineOrchestrator:
-    def __init__(self, distributor: DistributionInterface):
+    def __init__(self, distributor: DistributionInterface, data_source: DataSourceInterface = None):
         # Dependencies are injected via the constructor
-        self.data_source = DataSource()
+        self.data_source = data_source or MetricsSiteScraper()
         self.normalizer = DataNormalizer()
         self.html_formatter = HTMLFormatter()
         self.pdf_formatter = PDFFormatter()

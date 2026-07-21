@@ -1,0 +1,29 @@
+# Metrics site scraper config (non-secret). Credentials live in credentials.yaml.
+#
+# Login is a challenge-response scheme, confirmed from the site's own JS
+# (2026-07-20): GET login_challenge_path returns {nonce, keyId, publicKey},
+# client RSA-OAEP-SHA256 encrypts {email, passwordHash, nonce, timestamp}
+# with that public key and POSTs {keyId, encryptedPayload} to login_path.
+# See MetricsSiteScraper.login() for the exact reproduction.
+base_url: "https://linkidge.duckdns.org:10026"
+login_challenge_path: "/api/make-server-4d57bd3e/login-challenge"
+login_path: "/api/make-server-4d57bd3e/login"
+nav_path: "/api/dashboard-fund-performance"
+timeout_seconds: 30
+retry:
+  max_attempts: 3
+  delay_seconds: 10
+
+# Maps report.yaml / report_spec.md column keys -> metrics site JSON field
+# names. Confirmed against the real NAV response field names (2026-07-20).
+field_map:
+  product_name: productName
+  product_strategy: productShortName
+  strategy_structure: strategyStructure
+  nav_date: navDate
+  one_day_return: dailyChange
+  five_day_return: fiveDayChange
+  twenty_day_return: twentyDayChange
+  ytd_return: ytdChange
+  max_drawdown: maxDrawdown
+  annual_return: annualizedReturn
