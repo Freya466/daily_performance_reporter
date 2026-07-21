@@ -85,6 +85,20 @@ The project utilizes a decoupled, layered architecture to maintain clear segrega
 
    Data source: the pipeline pulls daily NAV data live from the company metrics site (`src/data/metrics_scraper.py`), logging in with the `scraper` credentials above and normalizing the result before formatting. The Quant L/S sections have no upstream source yet and render as empty placeholders. A mock `DataSource` (`src/data/data_source.py`) is kept for local dev/testing without live site access.
 
+## Report formatting
+
+Specifics documented in docs/report_spec.md
+
+### Overview
+
+Products are organized by:
+
+- Split into 3 tables grouped by strategy type: 事件驱动 , 混合策略, 指数增强 
+
+- Within each table, order in clusters of strategy structure in alphabetical order: 打板, 强势股, 衍生品复合策略, etc.
+
+- Within each strategy strcuture cluster, order via nav dates, from furthest in the past to most recent.
+
 ---
 
 # Usage
@@ -96,6 +110,7 @@ To execute the pipeline directly and generate a sample test report package, run 
 python main.py
 ```
 Follow terminal menu options for either infinite scheduled reporting, or one-time manual execution.
+Change scheduled runtime in distributin.yaml
 
 ## Automation & Scheduling (Linux Cron Example)
 To configure this pipeline to run automatically every day at 6:00 AM server time, add an entry to your system's crontab environment:

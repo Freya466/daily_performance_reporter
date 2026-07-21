@@ -56,18 +56,24 @@ All sections should be rendered using a consistent visual style.
 
 # Report Sections
 
-The default report consists of the following sections.
+The default report consists of the following sections grouped by product strategy.
 
 | Display Order | Section Name |
 |---------------|--------------|
-| 1 | NAV |
-| 2 | Quant L/S Event Driven |
-| 3 | Quant L/S Long Short |
-| 4 | Quant L/S Combined |
+| 1 | 事件驱动 |
+| 2 | 指数增强 |
+| 3 | 混合策略 |
 
 The list of sections should be configurable.
 
 Sections may be added or removed without changing the overall report structure.
+
+Sections are derived from each product's Product Strategy classification.
+If the data source produces a Product Strategy value that is not one of the
+configured sections above, the reporting system creates an additional
+section for it rather than discarding the data. Such auto-created sections
+are appended after the configured sections, and are ordered alphabetically
+(pinyin order for Chinese values) relative to one another.
 
 ---
 
@@ -79,15 +85,14 @@ Each report section uses the following column layout.
 |--------|---------|
 | 1 | No. |
 | 2 | Product Name |
-| 3 | Product Strategy |
-| 4 | Strategy Structure |
-| 5 | NAV Date |
-| 6 | 1-Day Return |
-| 7 | 5-Day Return |
-| 8 | 20-Day Return |
-| 9 | YTD Return |
-| 10 | Max Drawdown |
-| 11 | Annual Return |
+| 3 | Strategy Structure |
+| 4 | NAV Date |
+| 5 | 1-Day Return |
+| 6 | 5-Day Return |
+| 7 | 20-Day Return |
+| 8 | YTD Return |
+| 9 | Max Drawdown |
+| 10 | Annual Return |
 
 Every section must use the same column ordering.
 
@@ -99,7 +104,6 @@ Every section must use the same column ordering.
 |----------|-------------|
 | No. | Sequential row number within the section |
 | Product Name | Display name of the product |
-| Product Strategy | Product strategy classification |
 | Strategy Structure | Strategy structure classification |
 | NAV Date | Date corresponding to the reported NAV |
 | 1-Day Return | Daily return provided by the data source |
@@ -117,11 +121,17 @@ All metric values originate from the configured data source.
 
 # Row Ordering
 
-Rows within each section should follow a deterministic ordering.
+Rows within each section should follow a deterministic ordering:
 
-Unless otherwise configured:
-
-1. Preserve the order supplied by the data source.
+1. Rows are first clustered by Strategy Structure value. Clusters are ordered
+   alphabetically; for Chinese values this means pinyin alphabetical order
+   (e.g. 打板 before 强势股 before 衍生品复合策略), not raw character/codepoint
+   order.
+2. Within each Strategy Structure cluster, rows are ordered by NAV Date
+   ascending - the furthest-past date first, the most recent date last.
+3. Rows with a missing or blank Strategy Structure are grouped into a single
+   trailing cluster, after all named clusters. Rows with a missing or blank
+   NAV Date sort last within their cluster.
 
 Alternative ordering strategies may be configured in future.
 
@@ -134,18 +144,24 @@ Each report section maintains its own numbering sequence.
 Example:
 
 ```
-NAV
+事件驱动
 
 1
 2
 3
-4
+...
 
-Quant L/S Event Driven
+指数增强 
 
 1
 2
 3
+...
+
+混合策略
+
+1
+2
 ...
 ```
 

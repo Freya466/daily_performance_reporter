@@ -6,7 +6,6 @@ from jinja2 import Template
 # Machine column key -> display label, per docs/report_spec.md "Table Layout".
 COLUMN_LABELS = {
     "product_name": "Product Name",
-    "product_strategy": "Product Strategy",
     "strategy_structure": "Strategy Structure",
     "nav_date": "NAV Date",
     "one_day_return": "1-Day Return",

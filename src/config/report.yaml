@@ -1,13 +1,11 @@
 title: Daily Performance Report
 version: "1.0"
 section_ordering:
-  - NAV
-  - Quant L/S Event Driven
-  - Quant L/S Long Short
-  - Quant L/S Combined
+  - 事件驱动
+  - 指数增强
+  - 混合策略
 visible_columns:
   - product_name
-  - product_strategy
   - strategy_structure
   - nav_date
   - one_day_return
@@ -18,7 +16,6 @@ visible_columns:
   - annual_return
 column_ordering:
   - product_name
-  - product_strategy
   - strategy_structure
   - nav_date
   - one_day_return

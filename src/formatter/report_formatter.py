@@ -19,10 +19,10 @@ class HTMLFormatter(FormatterInterface):
             for key in report_cfg["column_ordering"]
             if key in report_cfg["visible_columns"]
         ]
-        sections = [
-            (name, normalized_data.get("sections", {}).get(name, []))
-            for name in report_cfg["section_ordering"]
-        ]
+        # Section grouping/ordering is fully owned by DataNormalizer (configured
+        # sections first, any auto-appended extras after) - trust its order
+        # rather than re-deriving from config, so extras aren't dropped.
+        sections = list(normalized_data.get("sections", {}).items())
 
         context = {
             "report_title": report_cfg["title"],

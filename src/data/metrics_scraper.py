@@ -13,18 +13,6 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from src.config import get_credentials_config, get_scraper_config
 from src.data.data_source import DataSourceInterface
 
-REPORT_SECTIONS = [
-    "NAV",
-    "Quant L/S Event Driven",
-    "Quant L/S Long Short",
-    "Quant L/S Combined",
-]
-
-# Only NAV is available from the metrics site today. The other sections have
-# no upstream data source yet - they stay empty so the existing formatter
-# renders its "No Data Available" placeholder for them.
-
-
 class ScraperAuthError(Exception):
     """Raised when login to the metrics site fails."""
 
@@ -164,13 +152,10 @@ class MetricsSiteScraper(DataSourceInterface):
     def fetch_raw_data(self) -> dict:
         token = self._retry(self.login)
         raw_rows = self._retry(self.fetch_nav, token)
-        nav_rows = [self._map_row(row) for row in raw_rows]
+        products = [self._map_row(row) for row in raw_rows]
 
-        sections = {name: [] for name in REPORT_SECTIONS}
-        sections["NAV"] = nav_rows
-
-        report_date = nav_rows[0]["nav_date"] if nav_rows else None
+        report_date = products[0]["nav_date"] if products else None
         return {
             "report_date": report_date,
-            "sections": sections,
+            "products": products,
         }
