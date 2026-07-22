@@ -3,8 +3,9 @@
 # Groups the flat product list into sections by product_strategy (configured
 # order from report.yaml first, any unrecognized values auto-appended after,
 # pinyin-sorted among themselves), then within each section clusters rows by
-# strategy_structure (pinyin-alphabetical) and orders each cluster by
-# nav_date ascending. See docs/report_spec.md "Row Ordering".
+# strategy_structure (pinyin-alphabetical, missing/blank trailing as a
+# "未分类" cluster) and orders each cluster by nav_date ascending. See
+# docs/report_spec.md "Row Ordering".
 
 from collections import defaultdict
 
@@ -25,8 +26,9 @@ PERCENT_COLUMNS = {
 
 
 class DataNormalizer:
-    # Fallback bucket for rows with a missing/blank product_strategy - kept
-    # visible as its own auto-appended section rather than silently dropped.
+    # Fallback bucket for rows with a missing/blank product_strategy (or,
+    # nested one level down, a missing/blank strategy_structure) - kept
+    # visible as its own auto-appended group rather than silently dropped.
     _UNCATEGORIZED_LABEL = "未分类"
 
     def normalize(self, raw_data: dict) -> dict:
@@ -46,13 +48,36 @@ class DataNormalizer:
             ordered_sections[name] = grouped[name]
 
         sections = {
-            name: sorted(self._dedup_by_product_name(rows), key=self._row_sort_key)
+            name: self._cluster_by_structure(rows)
             for name, rows in ordered_sections.items()
         }
 
         return {
             "report_date": raw_data.get("report_date"),
             "sections": sections,
+        }
+
+    def _cluster_by_structure(self, rows: list) -> dict:
+        """Dedup a section's rows by product_name, then split into
+        strategy_structure clusters (pinyin-ordered, "未分类" trailing),
+        each internally sorted by nav_date ascending."""
+        deduped = self._dedup_by_product_name(rows)
+
+        structure_groups = defaultdict(list)
+        for row in deduped:
+            key = row.get("strategy_structure") or self._UNCATEGORIZED_LABEL
+            structure_groups[key].append(row)
+
+        ordered_structure_names = sorted(
+            (name for name in structure_groups if name != self._UNCATEGORIZED_LABEL),
+            key=lambda k: lazy_pinyin(k),
+        )
+        if self._UNCATEGORIZED_LABEL in structure_groups:
+            ordered_structure_names.append(self._UNCATEGORIZED_LABEL)
+
+        return {
+            name: sorted(structure_groups[name], key=self._nav_date_key)
+            for name in ordered_structure_names
         }
 
     def _clean_row(self, row: dict) -> dict:
@@ -78,14 +103,9 @@ class DataNormalizer:
         return deduped
 
     @staticmethod
-    def _row_sort_key(row: dict):
-        structure = row.get("strategy_structure")
-        structure_key = (1, ()) if not structure else (0, tuple(lazy_pinyin(structure)))
-
+    def _nav_date_key(row: dict):
         nav_date = row.get("nav_date")
-        nav_date_key = (1, "") if not nav_date else (0, nav_date)
-
-        return structure_key + nav_date_key
+        return (1, "") if not nav_date else (0, nav_date)
 
     @staticmethod
     def _format_percent(value):
