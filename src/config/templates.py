@@ -79,7 +79,7 @@ HTML_REPORT_TEMPLATE = Template("""
         .body { padding: 8px 32px 28px 32px; }
         .section { margin-top: 26px; }
         .section-title {
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 700;
             color: #1e4fd8;
             padding-left: 10px;
@@ -87,6 +87,13 @@ HTML_REPORT_TEMPLATE = Template("""
             margin-bottom: 10px;
             text-transform: uppercase;
             letter-spacing: 0.4px;
+        }
+        .structure-block { margin-top: 14px; }
+        .structure-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin: 0 0 6px 2px;
         }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 9px 10px; font-size: 13px; text-align: left; }
@@ -134,40 +141,45 @@ HTML_REPORT_TEMPLATE = Template("""
                 <span><b>Full detail</b> attached as PDF</span>
             </div>
             <div class="body">
-                {% for section_name, rows in sections %}
+                {% for section_name, structures in sections %}
                 <div class="section">
                     <div class="section-title">{{ section_name }}</div>
-                    {% if rows %}
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>No.</th>
-                                {% for key, label in columns %}
-                                <th>{{ label }}</th>
+                    {% if structures %}
+                    {% for structure_name, rows in structures.items() %}
+                    <div class="structure-block">
+                        <div class="structure-title">{{ structure_name }}</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    {% for key, label in columns %}
+                                    <th>{{ label }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in rows %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    {% for key, label in columns %}
+                                    {% set val = row.get(key, placeholder) %}
+                                    {% set val = val if val not in (None, "") else placeholder %}
+                                    {% if key in percent_keys and val != placeholder and val.startswith('-') %}
+                                    <td class="num-neg">{{ val }}</td>
+                                    {% elif key in percent_keys and val != placeholder %}
+                                    <td class="num-pos">{{ val }}</td>
+                                    {% elif key in percent_keys %}
+                                    <td class="num-flat">{{ val }}</td>
+                                    {% else %}
+                                    <td>{{ val }}</td>
+                                    {% endif %}
+                                    {% endfor %}
+                                </tr>
                                 {% endfor %}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in rows %}
-                            <tr>
-                                <td>{{ loop.index }}</td>
-                                {% for key, label in columns %}
-                                {% set val = row.get(key, placeholder) %}
-                                {% set val = val if val not in (None, "") else placeholder %}
-                                {% if key in percent_keys and val != placeholder and val.startswith('-') %}
-                                <td class="num-neg">{{ val }}</td>
-                                {% elif key in percent_keys and val != placeholder %}
-                                <td class="num-pos">{{ val }}</td>
-                                {% elif key in percent_keys %}
-                                <td class="num-flat">{{ val }}</td>
-                                {% else %}
-                                <td>{{ val }}</td>
-                                {% endif %}
-                                {% endfor %}
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endfor %}
                     {% else %}
                     <div class="no-data">No Data Available</div>
                     {% endif %}
