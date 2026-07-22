@@ -1,12 +1,11 @@
 title: Daily Performance Report
-version: "2.0"
+version: "3.0"
 section_ordering:
   - 事件驱动
   - 指数增强
   - 混合策略
 visible_columns:
   - product_name
-  - strategy_structure
   - nav_date
   - one_day_return
   - five_day_return
@@ -16,7 +15,6 @@ visible_columns:
   - annualized_return
 column_ordering:
   - product_name
-  - strategy_structure
   - nav_date
   - one_day_return
   - five_day_return
