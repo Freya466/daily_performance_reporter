@@ -93,11 +93,11 @@ Specifics documented in docs/report_spec.md
 
 Products are organized by:
 
-- Split into 3 tables grouped by strategy type: 事件驱动 , 混合策略, 指数增强 
+- Split into 3 title chunks grouped by strategy type: 事件驱动 , 混合策略, 指数增强
 
-- Within each table, order in clusters of strategy structure in alphabetical order: 打板, 强势股, 衍生品复合策略, etc.
+- Within each title chunk, split into mini-tables by strategy structure, ordered alphabetically: 打板, 强势股, 衍生品复合策略, etc.
 
-- Within each strategy strcuture cluster, order via nav dates, from furthest in the past to most recent.
+- Within each strategy structure mini-table, order via nav dates, from furthest in the past to most recent.
 
 ---
 
