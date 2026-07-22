@@ -33,7 +33,7 @@ PERCENT_KEYS = {
 # missing values fall back to the configured placeholder.
 #
 # Styling: clean corporate-blue theme. Signed percentage columns are
-# color-coded (green = positive, red = negative, grey = placeholder) via
+# color-coded (green = negative, red = positive, grey = placeholder) via
 # PERCENT_KEYS, injected below as a template global so report_formatter.py
 # doesn't need to know about presentation-only concerns.
 HTML_REPORT_TEMPLATE = Template("""
@@ -108,8 +108,8 @@ HTML_REPORT_TEMPLATE = Template("""
         tbody tr { border-bottom: 1px solid #edf0f6; }
         tbody tr:nth-child(even) { background: #f9fafc; }
         tbody tr:hover { background: #f0f4ff; }
-        td.num-pos { color: #0a7d3d; font-weight: 600; }
-        td.num-neg { color: #c62839; font-weight: 600; }
+        td.num-pos { color: #c62839; font-weight: 600; }
+        td.num-neg { color: #0a7d3d; font-weight: 600; }
         td.num-flat { color: #9aa2b1; }
         .no-data {
             padding: 14px 10px;
