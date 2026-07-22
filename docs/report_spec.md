@@ -108,7 +108,7 @@ not a column - it is the mini-table's heading (see "Report Structure").
 
 | Column | Description |
 |----------|-------------|
-| No. | Sequential row number within the section |
+| No. | Sequential row number within the mini-table |
 | Product Name | Display name of the product |
 | NAV Date | Date corresponding to the reported NAV |
 | 1-Day Return | Daily return provided by the data source |
