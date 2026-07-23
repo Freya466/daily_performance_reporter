@@ -1,9 +1,25 @@
 # src/formatter/report_formatter.py
 from abc import ABC, abstractmethod
 from datetime import datetime
+import os
 import subprocess
+import tempfile
 from src.config import get_report_config
 from src.config.templates import HTML_REPORT_TEMPLATE, COLUMN_LABELS
+
+# wkhtmltopdf 0.12.6 bundles a 2013-era patched Qt WebKit. Once a @font-face
+# web font (e.g. our Google Fonts imports) successfully loads, that engine's
+# font-fallback fails to hand off missing glyphs to the next font in the
+# stack - CJK characters render as tofu boxes instead of falling back to
+# Microsoft YaHei/SimSun, and its outdated text shaper also mis-kerns those
+# web fonts (squished characters). Real browsers/webmail clients don't have
+# this bug, so only the wkhtmltopdf invocation needs to avoid the web fonts;
+# forcing a locally-resolved-only font stack here restores correct fallback
+# without touching the HTML used for email/browser rendering.
+PDF_SAFE_FONT_CSS = (
+    '* { font-family: -apple-system, "Segoe UI", Arial, '
+    '"Microsoft YaHei", "SimSun", "Noto Sans CJK SC", sans-serif !important; }'
+)
 
 class FormatterInterface(ABC):
     @abstractmethod
@@ -43,18 +59,22 @@ class PDFFormatter:
     (like wkhtmltopdf or weasyprint) rather than fragile, native Python layout scripts.
     """
     def generate_from_html(self, html_bytes: bytes) -> bytes:
+        style_fd, style_path = tempfile.mkstemp(suffix=".css")
         try:
+            with os.fdopen(style_fd, "w", encoding="utf-8") as f:
+                f.write(PDF_SAFE_FONT_CSS)
             # We call system tools securely using inputs/outputs piped directly in-memory
             process = subprocess.Popen(
                 [
                     'wkhtmltopdf',
                     '--encoding', 'utf-8',
-                    '--orientation', 'Landscape',
+                    '--orientation', 'Portrait',
                     '--page-size', 'A4',
                     '--margin-top', '10mm',
                     '--margin-bottom', '10mm',
                     '--margin-left', '8mm',
                     '--margin-right', '8mm',
+                    '--user-style-sheet', style_path,
                     '-', '-',
                 ], # '-' reads from stdin, outputs to stdout
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
@@ -64,3 +84,5 @@ class PDFFormatter:
         except FileNotFoundError:
             print("[Warning] wkhtmltopdf binary not found. Falling back to mock PDF bytes.")
             return b"%PDF-1.4 Mock PDF Content Generated"
+        finally:
+            os.remove(style_path)

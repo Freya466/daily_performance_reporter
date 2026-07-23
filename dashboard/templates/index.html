@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Reporter Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5efeb;
+    --panel: #ffffff;
+    --panel-raised: #c8d9e6;
+    --line: #d7e2ea;
+    --navy: #2f4156;
+    --teal: #567c8d;
+    --sky: #c8d9e6;
+    --accent-dim: #a9bdcb;
+    --accent-glow: rgba(47, 65, 86, 0.18);
+    --green: #3f8a63;
+    --red: #b3555f;
+    --text: #2f4156;
+    --muted: #3f6273;
+    --muted-2: #8ba3b2;
+    --font-display: "Big Shoulders Condensed", "Arial Narrow", sans-serif;
+    --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--bg);
+    background-image: radial-gradient(circle at 15% 0%, rgba(86,124,141,0.07), transparent 45%);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 70px; }
+
+  header.rail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 4px 22px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .signal-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--muted-2);
+    box-shadow: 0 0 0 3px rgba(47,65,86,0.06);
+    flex-shrink: 0;
+  }
+  .signal-dot.idle { background: var(--accent-dim); }
+  .signal-dot.running { background: var(--navy); box-shadow: 0 0 10px 3px var(--accent-glow); }
+  .signal-dot.success { background: var(--green); box-shadow: 0 0 10px 2px rgba(63,138,99,0.30); }
+  .signal-dot.failed { background: var(--red); box-shadow: 0 0 10px 2px rgba(179,85,95,0.30); }
+  @media (prefers-reduced-motion: no-preference) {
+    .signal-dot.running { animation: pulse 1.6s ease-in-out infinite; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  header.rail h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  header.rail h1 .divider { color: var(--muted-2); font-weight: 600; margin: 0 6px; }
+  header.rail .sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; letter-spacing: 0.2px; }
+  .clock {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    color: var(--navy);
+    letter-spacing: 1px;
+  }
+
+  .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: start; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 16px 0;
+  }
+
+  .card.hero { background: var(--panel-raised); }
+  .hero-time {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 46px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .hero-countdown {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.4px;
+  }
+  .divider-row { border-top: 1px solid rgba(47,65,86,0.15); margin: 18px 0 4px; }
+
+  .row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 8px 0; border-bottom: 1px solid rgba(47,65,86,0.12); }
+  .row:last-child { border-bottom: none; }
+  .row .label { color: var(--muted); }
+  .row .value { font-family: var(--font-mono); font-weight: 500; }
+
+  .banner {
+    padding: 11px 16px;
+    border-radius: 3px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--muted-2);
+  }
+  .banner.show { display: block; }
+  .banner.success { border-left-color: var(--green); color: var(--green); }
+  .banner.failed { border-left-color: var(--red); color: var(--red); }
+  .banner.running { border-left-color: var(--teal); color: var(--teal); }
+
+  button {
+    background: var(--navy);
+    color: #ffffff;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 3px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button:hover { background: var(--teal); }
+  button:active { transform: translateY(1px); }
+  button:disabled { background: var(--muted-2); color: #ffffff; cursor: not-allowed; }
+  button.secondary {
+    background: transparent;
+    color: var(--navy);
+    border: 1px solid var(--navy);
+  }
+  button.secondary:hover { border-color: var(--teal); background: rgba(86,124,141,0.08); color: var(--teal); }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
+  td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  td a { color: var(--teal); text-decoration: none; margin-right: 12px; font-weight: 500; }
+  td a:hover { text-decoration: underline; }
+
+  .log-box {
+    background: var(--navy);
+    color: var(--sky);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 14px 16px;
+    height: 260px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .log-box .ts { color: var(--teal); margin-right: 8px; }
+
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 14px 0 6px; font-weight: 500; letter-spacing: 0.2px; }
+  input[type=text], textarea {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    padding: 10px 11px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-size: 13.5px;
+    font-family: var(--font-mono);
+  }
+  textarea { min-height: 74px; resize: vertical; }
+  .form-actions { margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+  .form-msg { font-size: 12.5px; margin-left: 4px; }
+  .form-msg.ok { color: var(--green); }
+  .form-msg.err { color: var(--red); }
+  .empty { color: var(--muted); font-size: 13px; font-style: italic; padding: 10px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="rail">
+    <div class="brand">
+      <span id="signalDot" class="signal-dot idle"></span>
+      <div>
+        <h1>Mini Reporter <span class="divider">/</span> Dispatch Console</h1>
+        <div class="sub">Daily Performance Report &middot; automated distribution</div>
+      </div>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </header>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="grid">
+    <div>
+      <div class="card hero">
+        <h2>Next Dispatch</h2>
+        <div class="hero-time" id="nextRun">--:--</div>
+        <div class="hero-countdown" id="countdown">—</div>
+        <div class="divider-row"></div>
+        <div class="row"><span class="label">Scheduled send time</span><span class="value" id="runTime">-</span></div>
+        <div class="row"><span class="label">Recipients</span><span class="value" id="recipCount">-</span></div>
+        <div class="row"><span class="label">Last run</span><span class="value" id="lastRun">-</span></div>
+        <div class="form-actions">
+          <button id="runNowBtn">Run Now</button>
+          <span class="form-msg" id="runMsg"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Log</h2>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Run History</h2>
+        <div id="historyWrap"><div class="empty">Loading...</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Recipients &amp; Schedule</h2>
+        <label for="recipients">Recipients (one email per line)</label>
+        <textarea id="recipients"></textarea>
+        <label for="runTimeInput">Daily send time (24h, HH:MM) &mdash; leave blank for manual-only</label>
+        <input type="text" id="runTimeInput" placeholder="09:00">
+        <div class="form-actions">
+          <button id="saveConfigBtn" class="secondary">Save</button>
+          <span class="form-msg" id="configMsg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let logSince = 0;
+let nextRunIso = null;
+
+function fmtDateTime(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleString();
+}
+
+function fmtTime(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function tickClock() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+}
+
+function tickCountdown() {
+  const el = document.getElementById('countdown');
+  if (!nextRunIso) { el.textContent = '—'; return; }
+  const diff = new Date(nextRunIso) - new Date();
+  if (diff <= 0) { el.textContent = 'due now'; return; }
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  el.textContent = 'in ' + (h > 0 ? h + 'h ' : '') + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's';
+}
+
+async function refreshStatus() {
+  const res = await fetch('/api/status');
+  const s = await res.json();
+
+  const dot = document.getElementById('signalDot');
+  if (s.running) {
+    dot.className = 'signal-dot running';
+  } else if (s.last_run) {
+    dot.className = 'signal-dot ' + (s.last_run.status === 'success' ? 'success' : 'failed');
+  } else {
+    dot.className = 'signal-dot idle';
+  }
+
+  document.getElementById('runTime').textContent = s.run_time ? s.run_time : 'Manual only';
+  nextRunIso = s.next_run || null;
+  document.getElementById('nextRun').textContent = s.next_run ? fmtTime(s.next_run) : '--:--';
+  tickCountdown();
+  document.getElementById('recipCount').textContent = (s.recipients || []).join(', ') || '-';
+
+  const lastRunEl = document.getElementById('lastRun');
+  const banner = document.getElementById('banner');
+  if (s.running) {
+    lastRunEl.textContent = 'In progress...';
+    banner.className = 'banner running show';
+    banner.textContent = 'A report run is currently in progress...';
+  } else if (s.last_run) {
+    const lr = s.last_run;
+    lastRunEl.textContent = (lr.status === 'success' ? 'Success' : 'Failed') + ' — ' + fmtDateTime(lr.finished || lr.started);
+    if (lr.status === 'success') {
+      banner.className = 'banner success show';
+      banner.textContent = 'Last run completed successfully at ' + fmtDateTime(lr.finished) + '.';
+    } else {
+      banner.className = 'banner failed show';
+      banner.textContent = 'Last run failed: ' + (lr.error || 'unknown error');
+    }
+  } else {
+    lastRunEl.textContent = 'No runs yet';
+    banner.className = 'banner';
+  }
+
+  document.getElementById('runNowBtn').disabled = s.running;
+
+  if (!document.getElementById('recipients').dataset.dirty) {
+    document.getElementById('recipients').value = (s.recipients || []).join('\n');
+  }
+  if (!document.getElementById('runTimeInput').dataset.dirty) {
+    document.getElementById('runTimeInput').value = s.run_time || '';
+  }
+}
+
+async function refreshHistory() {
+  const res = await fetch('/api/history');
+  const data = await res.json();
+  const wrap = document.getElementById('historyWrap');
+  if (!data.history.length) {
+    wrap.innerHTML = '<div class="empty">No reports sent yet.</div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>Sent</th><th>Files</th></tr></thead><tbody>';
+  for (const h of data.history) {
+    html += '<tr><td>' + h.display + '</td><td>';
+    if (h.html) html += '<a href="/api/reports/' + h.html + '" target="_blank">HTML</a>';
+    if (h.pdf) html += '<a href="/api/reports/' + h.pdf + '" target="_blank">PDF</a>';
+    html += '</td></tr>';
+  }
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+async function refreshLogs() {
+  const res = await fetch('/api/logs?since=' + logSince);
+  const data = await res.json();
+  if (data.logs.length) {
+    const box = document.getElementById('logBox');
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+    for (const l of data.logs) {
+      const line = document.createElement('div');
+      line.innerHTML = '<span class="ts">' + l.ts + '</span>' + l.line.replace(/</g, '&lt;');
+      box.appendChild(line);
+    }
+    logSince = data.total;
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }
+}
+
+document.getElementById('runNowBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('runNowBtn');
+  const msg = document.getElementById('runMsg');
+  btn.disabled = true;
+  msg.textContent = '';
+  const res = await fetch('/api/run-now', { method: 'POST' });
+  const data = await res.json();
+  if (!data.ok) {
+    msg.textContent = data.error || 'Could not start run.';
+    msg.className = 'form-msg err';
+    btn.disabled = false;
+  } else {
+    msg.textContent = 'Run started.';
+    msg.className = 'form-msg ok';
+  }
+});
+
+['recipients', 'runTimeInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', e => { e.target.dataset.dirty = '1'; });
+});
+
+document.getElementById('saveConfigBtn').addEventListener('click', async () => {
+  const msg = document.getElementById('configMsg');
+  const recipients = document.getElementById('recipients').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const run_time = document.getElementById('runTimeInput').value.trim();
+  const res = await fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ recipients, run_time })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    msg.textContent = 'Saved.';
+    msg.className = 'form-msg ok';
+    document.getElementById('recipients').dataset.dirty = '';
+    document.getElementById('runTimeInput').dataset.dirty = '';
+    refreshStatus();
+  } else {
+    msg.textContent = data.error || 'Save failed.';
+    msg.className = 'form-msg err';
+  }
+});
+
+refreshStatus();
+refreshHistory();
+refreshLogs();
+tickClock();
+setInterval(refreshStatus, 4000);
+setInterval(refreshHistory, 8000);
+setInterval(refreshLogs, 2500);
+setInterval(tickClock, 1000);
+setInterval(tickCountdown, 1000);
+</script>
+</body>
+</html>

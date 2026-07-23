@@ -91,7 +91,7 @@ Each Strategy Structure mini-table uses the following column layout.
 |--------|---------|
 | 1 | No. |
 | 2 | Product Name |
-| 3 | NAV Date |
+| 3 | Date |
 | 4 | 1-Day Return |
 | 5 | 5-Day Return |
 | 6 | 20-Day Return |
@@ -110,7 +110,7 @@ not a column - it is the mini-table's heading (see "Report Structure").
 |----------|-------------|
 | No. | Sequential row number within the mini-table |
 | Product Name | Display name of the product |
-| NAV Date | Date corresponding to the reported NAV |
+| Date | Date corresponding to the reported NAV |
 | 1-Day Return | Daily return provided by the data source |
 | 5-Day Return | Five-day cumulative return |
 | 20-Day Return | Twenty-day cumulative return |
@@ -133,11 +133,11 @@ two-level grouping:
    mini-tables. Mini-tables are ordered alphabetically; for Chinese values
    this means pinyin alphabetical order (e.g. 打板 before 强势股 before
    衍生品复合策略), not raw character/codepoint order.
-2. Within each Strategy Structure mini-table, rows are ordered by NAV Date
+2. Within each Strategy Structure mini-table, rows are ordered by Date
    ascending - the furthest-past date first, the most recent date last.
 3. Rows with a missing or blank Strategy Structure are grouped into a
    single trailing "未分类" mini-table, after all named mini-tables. Rows
-   with a missing or blank NAV Date sort last within their mini-table.
+   with a missing or blank Date sort last within their mini-table.
 
 Alternative ordering strategies may be configured in future.
 

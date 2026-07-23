@@ -96,7 +96,6 @@ archives/*
 # Temporary report files
 *.xlsx
 *.csv
-*.html
 *.pdf
 
 # ============================================================

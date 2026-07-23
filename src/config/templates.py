@@ -7,7 +7,7 @@ from jinja2 import Template
 COLUMN_LABELS = {
     "product_name": "Product Name",
     "strategy_structure": "Strategy Structure",
-    "nav_date": "NAV Date",
+    "nav_date": "Date",
     "one_day_return": "1-Day Return",
     "five_day_return": "5-Day Return",
     "twenty_day_return": "20-Day Return",
@@ -43,47 +43,51 @@ HTML_REPORT_TEMPLATE = Template("""
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ report_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: -apple-system, "Segoe UI", Arial, "Microsoft YaHei", "SimSun", "Noto Sans CJK SC", sans-serif;
+            font-family: "IBM Plex Sans", -apple-system, "Segoe UI", Arial, "Microsoft YaHei", "SimSun", "Noto Sans CJK SC", sans-serif;
             margin: 0;
             padding: 0;
-            background: #eef1f6;
-            color: #1f2937;
+            background: #f5efeb;
+            color: #2f4156;
         }
         .wrapper { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
         .card {
             background: #ffffff;
-            border-radius: 10px;
+            border-radius: 4px;
             overflow: hidden;
-            border: 1px solid #dde3ee;
+            border: 1px solid #d7e2ea;
         }
         .header {
-            background: #1e4fd8;
-            background: linear-gradient(135deg, #1e4fd8 0%, #1740ad 100%);
+            background: #2f4156;
+            background: linear-gradient(135deg, #2f4156 0%, #23303f 100%);
             color: #ffffff;
             padding: 28px 32px;
         }
-        .header .title { font-size: 21px; font-weight: 700; letter-spacing: 0.2px; }
-        .header .subtitle { margin-top: 6px; font-size: 13px; color: #cdd9ff; }
+        .header .title { font-family: "Big Shoulders Condensed", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, "Microsoft YaHei", "SimSun", "Noto Sans CJK SC", sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; }
+        .header .subtitle { font-family: "IBM Plex Mono", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, "Microsoft YaHei", "SimSun", "Noto Sans CJK SC", monospace; margin-top: 6px; font-size: 13px; color: #c8d9e6; }
         .metadata {
             display: block;
+            font-family: "IBM Plex Mono", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, "Microsoft YaHei", "SimSun", "Noto Sans CJK SC", monospace;
             font-size: 12px;
-            color: #6b7280;
+            color: #567c8d;
             padding: 14px 32px;
-            border-bottom: 1px solid #e5e9f2;
-            background: #f7f9fc;
+            border-bottom: 1px solid #d7e2ea;
+            background: #f7f2ee;
         }
         .metadata span { margin-right: 18px; }
-        .metadata b { color: #374151; }
+        .metadata b { color: #2f4156; }
         .body { padding: 8px 32px 28px 32px; }
         .section { margin-top: 26px; }
         .section-title {
             font-size: 16px;
             font-weight: 700;
-            color: #1e4fd8;
+            color: #2f4156;
             padding-left: 10px;
-            border-left: 3px solid #1e4fd8;
+            border-left: 3px solid #2f4156;
             margin-bottom: 10px;
             text-transform: uppercase;
             letter-spacing: 0.4px;
@@ -92,40 +96,40 @@ HTML_REPORT_TEMPLATE = Template("""
         .structure-title {
             font-size: 13px;
             font-weight: 600;
-            color: #374151;
+            color: #3f6273;
             margin: 0 0 6px 2px;
         }
-        table { width: 100%; border-collapse: collapse; }
+        table { width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, "Microsoft YaHei", "SimSun", "Noto Sans CJK SC", monospace; }
         th, td { padding: 9px 10px; font-size: 13px; text-align: left; }
         thead th {
-            background: #f1f4fa;
-            color: #4b5563;
+            background: #e9f0f4;
+            color: #3f6273;
             font-size: 10.5px;
             text-transform: uppercase;
             letter-spacing: 0.3px;
-            border-bottom: 2px solid #dde3ee;
+            border-bottom: 2px solid #a9bdcb;
         }
-        tbody tr { border-bottom: 1px solid #edf0f6; }
-        tbody tr:nth-child(even) { background: #f9fafc; }
-        tbody tr:hover { background: #f0f4ff; }
+        tbody tr { border-bottom: 1px solid #e3ebf0; }
+        tbody tr:nth-child(even) { background: #eef3f6; }
+        tbody tr:hover { background: #e3edf3; }
         td.num-pos { color: #c62839; font-weight: 600; }
         td.num-neg { color: #0a7d3d; font-weight: 600; }
         td.num-flat { color: #9aa2b1; }
         .no-data {
             padding: 14px 10px;
-            color: #9aa2b1;
+            color: #8ba3b2;
             font-style: italic;
             font-size: 13px;
-            background: #f9fafc;
+            background: #eef3f6;
             border-radius: 6px;
         }
         .footer {
             padding: 18px 32px 26px 32px;
             font-size: 11.5px;
-            color: #9aa2b1;
+            color: #8ba3b2;
             text-align: center;
         }
-        .footer a { color: #1e4fd8; text-decoration: none; }
+        .footer a { color: #567c8d; text-decoration: none; }
     </style>
 </head>
 <body>

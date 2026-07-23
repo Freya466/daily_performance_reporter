@@ -97,13 +97,13 @@ Products are organized by:
 
 - Within each title chunk, split into mini-tables by strategy structure, ordered alphabetically: 打板, 强势股, 衍生品复合策略, etc.
 
-- Within each strategy structure mini-table, order via nav dates, from furthest in the past to most recent.
+- Within each strategy structure mini-table, order via dates, from furthest in the past to most recent.
 
 ---
 
 # Usage
 
-## Running the Pipeline Manually
+## Running the Pipeline on Main
 To execute the pipeline directly and generate a sample test report package, run the top-level execution file:
 
 ```
@@ -112,19 +112,15 @@ python main.py
 Follow terminal menu options for either infinite scheduled reporting, or one-time manual execution.
 Change scheduled runtime in distributin.yaml
 
-## Automation & Scheduling (Linux Cron Example)
+## Automation & Scheduling (dashboard)
 To configure this pipeline to run automatically every day at 6:00 AM server time, add an entry to your system's crontab environment:
 
-   1. Open your cron editor:
+   1. Open your terminal:
    
    ```
-   crontab -e
+   ./start_dashboard.bat
    ```
 
-   2. Insert the execution entry mapping to your installation paths:
-   
-   ```
-   0 6 * * * /usr/bin/python3 /path/to/mini_reporter/main.py >> /path/to/mini_reporter/archive/cron_execution.log 2>&1
-   ```
+   2. Follow dashboard options to run and schedule.
 
 ---
