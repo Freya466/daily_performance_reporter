@@ -21,6 +21,14 @@ PDF_SAFE_FONT_CSS = (
     '"Microsoft YaHei", "SimSun", "Noto Sans CJK SC", sans-serif !important; }'
 )
 
+class PDFGenerationError(Exception):
+    """Raised when the HTML could not be converted to a PDF.
+
+    Callers are expected to continue without a PDF rather than substitute a
+    placeholder file - a stand-in PDF in the archive or the inbox is worse than
+    an explicit absence, because it looks like a real report.
+    """
+
 class FormatterInterface(ABC):
     @abstractmethod
     def generate(self, normalized_data: dict) -> bytes:
@@ -79,10 +87,23 @@ class PDFFormatter:
                 ], # '-' reads from stdin, outputs to stdout
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
             )
-            pdf_bytes, _ = process.communicate(input=html_bytes)
-            return pdf_bytes
+            pdf_bytes, stderr = process.communicate(input=html_bytes)
         except FileNotFoundError:
-            print("[Warning] wkhtmltopdf binary not found. Falling back to mock PDF bytes.")
-            return b"%PDF-1.4 Mock PDF Content Generated"
+            raise PDFGenerationError("wkhtmltopdf binary not found on PATH")
+        except OSError as exc:
+            raise PDFGenerationError(f"could not run wkhtmltopdf: {exc}")
         finally:
             os.remove(style_path)
+
+        # A non-zero exit, or a zero exit that produced nothing usable, both mean
+        # there is no report to hand on. wkhtmltopdf writes warnings to stderr
+        # even on success, so the exit code is what decides.
+        if process.returncode != 0:
+            detail = stderr.decode("utf-8", errors="replace").strip().splitlines()
+            reason = detail[-1] if detail else f"exit code {process.returncode}"
+            raise PDFGenerationError(f"wkhtmltopdf failed: {reason}")
+        if not pdf_bytes.startswith(b"%PDF"):
+            raise PDFGenerationError(
+                f"wkhtmltopdf returned {len(pdf_bytes)} bytes that are not a PDF"
+            )
+        return pdf_bytes

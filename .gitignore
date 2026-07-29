@@ -107,6 +107,9 @@ data/raw/
 data/cache/
 data/tmp/
 
+# Daily email quota counter (runtime state)
+data/email_quota.json
+
 # Scraping temporary files
 downloads/
 screenshots/

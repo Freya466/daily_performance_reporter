@@ -33,6 +33,7 @@ LOCK = threading.RLock()
 LOG_BUFFER = deque(maxlen=1000)
 STATE = {"running": False, "last_run": None}
 RUN_TIME_RE = re.compile(r"^([01]?\d|2[0-3]):[0-5]\d$")
+HISTORY_LIMIT = 6  # runs shown in the dashboard's Run History panel
 
 
 def log(msg: str) -> None:
@@ -86,7 +87,10 @@ def run_pipeline_job():
         recipients = dist_cfg["recipients"]
         result["recipients"] = recipients
 
-        pipeline = ReportPipelineOrchestrator(distributor=EmailDistributor())
+        # interactive=True: someone is watching the dashboard, so use the short
+        # retry budget from distribution.yaml rather than the patient one the
+        # unattended 08:00 run gets.
+        pipeline = ReportPipelineOrchestrator(distributor=EmailDistributor(interactive=True))
         sys.stdout = _TeeStdout()
         try:
             pipeline.run_pipeline(recipient_list=recipients)
@@ -193,7 +197,7 @@ def api_history():
             grouped.setdefault(ts, {})[ext] = f.name
 
     history = []
-    for ts in sorted(grouped.keys(), reverse=True)[:30]:
+    for ts in sorted(grouped.keys(), reverse=True)[:HISTORY_LIMIT]:
         entry = grouped[ts]
         try:
             dt = datetime.strptime(ts, "%Y%m%d_%H%M%S")
