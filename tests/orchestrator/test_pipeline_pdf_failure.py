@@ -11,24 +11,32 @@ class PipelinePDFTestCase(unittest.TestCase):
         self.data_source = mock.Mock()
         self.data_source.fetch_raw_data.return_value = {}
 
+        # Keep the mocks on the test case rather than reaching back through
+        # self.pipeline: the attributes there are declared as the real
+        # collaborator types, so mock-only members are invisible on them.
+        self.normalizer = mock.Mock()
+        self.normalizer.normalize.return_value = {}
+        self.html_formatter = mock.Mock()
+        self.html_formatter.generate.return_value = b"<html><body>r</body></html>"
+        self.pdf_formatter = mock.Mock()
+        self.storage = mock.Mock()
+        self.storage.save_report.return_value = "archives/report"
+
         self.pipeline = ReportPipelineOrchestrator(
             distributor=self.distributor, data_source=self.data_source)
-        self.pipeline.normalizer = mock.Mock()
-        self.pipeline.normalizer.normalize.return_value = {}
-        self.pipeline.html_formatter = mock.Mock()
-        self.pipeline.html_formatter.generate.return_value = b"<html><body>r</body></html>"
-        self.pipeline.pdf_formatter = mock.Mock()
-        self.pipeline.storage = mock.Mock()
-        self.pipeline.storage.save_report.return_value = "archives/report"
+        self.pipeline.normalizer = self.normalizer
+        self.pipeline.html_formatter = self.html_formatter
+        self.pipeline.pdf_formatter = self.pdf_formatter
+        self.pipeline.storage = self.storage
 
     def _saved_extensions(self):
-        return [c.args[1] for c in self.pipeline.storage.save_report.call_args_list]
+        return [c.args[1] for c in self.storage.save_report.call_args_list]
 
 
 class TestPDFSucceeds(PipelinePDFTestCase):
     def setUp(self):
         super().setUp()
-        self.pipeline.pdf_formatter.generate_from_html.return_value = b"%PDF-1.4 real"
+        self.pdf_formatter.generate_from_html.return_value = b"%PDF-1.4 real"
 
     def test_both_artifacts_archived(self):
         self.pipeline.run_pipeline(["a@x.com"])
@@ -44,7 +52,7 @@ class TestPDFSucceeds(PipelinePDFTestCase):
 class TestPDFFails(PipelinePDFTestCase):
     def setUp(self):
         super().setUp()
-        self.pipeline.pdf_formatter.generate_from_html.side_effect = PDFGenerationError(
+        self.pdf_formatter.generate_from_html.side_effect = PDFGenerationError(
             "wkhtmltopdf binary not found on PATH")
 
     def test_run_still_completes(self):

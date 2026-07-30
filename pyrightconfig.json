@@ -1,0 +1,7 @@
+{
+  "include": ["src", "dashboard", "tests"],
+  "exclude": ["**/__pycache__", ".venv", "archives"],
+  "extraPaths": [".", "dashboard"],
+  "typeCheckingMode": "basic",
+  "reportMissingImports": "error"
+}

@@ -1,11 +1,12 @@
 # src/formatter/report_formatter.py
-from abc import ABC, abstractmethod
-from datetime import datetime
 import os
 import subprocess
 import tempfile
+from abc import ABC, abstractmethod
+from datetime import datetime
+
 from src.config import get_report_config
-from src.config.templates import HTML_REPORT_TEMPLATE, COLUMN_LABELS
+from src.config.templates import COLUMN_LABELS, HTML_REPORT_TEMPLATE
 
 # wkhtmltopdf 0.12.6 bundles a 2013-era patched Qt WebKit. Once a @font-face
 # web font (e.g. our Google Fonts imports) successfully loads, that engine's

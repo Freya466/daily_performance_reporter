@@ -1,12 +1,8 @@
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "dashboard"))
-
-import app as dashboard_app  # noqa: E402
+import app as dashboard_app  # path set up in tests/dashboard/__init__.py
 
 
 class TestRunHistoryLimit(unittest.TestCase):

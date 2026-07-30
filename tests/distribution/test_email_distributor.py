@@ -75,8 +75,9 @@ class EmailDistributorTestCase(unittest.TestCase):
         server.__enter__.return_value = server
         return server
 
-    def _distribute(self, recipients=None, pdf_content=b"%PDF-1.4",
-                    pdf_error=None, interactive=False):
+    def _distribute(self, recipients: list | None = None,
+                    pdf_content: bytes | None = b"%PDF-1.4",
+                    pdf_error: str | None = None, interactive: bool = False):
         EmailDistributor(interactive=interactive).distribute(
             recipients=recipients or ["freyai88@163.com"],
             html_content=b"<html><body>report</body></html>",

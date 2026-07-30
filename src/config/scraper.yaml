@@ -13,6 +13,15 @@ timeout_seconds: 30
 retry:
   max_attempts: 3
   delay_seconds: 10
+# Applied instead of the two keys above when a run is triggered by hand from
+# the dashboard, where someone is waiting for the outcome. Measured latency is
+# ~6-9s per request, so 20s keeps roughly 2x headroom while capping a failing
+# manual scrape at ~60s instead of the ~3.7 minutes the patient budget allows.
+interactive:
+  timeout_seconds: 20
+  retry:
+    max_attempts: 1
+    delay_seconds: 0
 
 # Maps report.yaml / report_spec.md column keys -> metrics site JSON field
 # names. Confirmed against the real NAV response field names (2026-07-20).

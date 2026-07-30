@@ -2,12 +2,18 @@
 from src.data.data_source import DataSourceInterface
 from src.data.metrics_scraper import MetricsSiteScraper
 from src.data.normalizer import DataNormalizer
-from src.formatter.report_formatter import HTMLFormatter, PDFFormatter, PDFGenerationError
-from src.storage.local_storage import ReportStorage
 from src.distribution.email_distributor import DistributionInterface
+from src.formatter.report_formatter import (
+    HTMLFormatter,
+    PDFFormatter,
+    PDFGenerationError,
+)
+from src.storage.local_storage import ReportStorage
+
 
 class ReportPipelineOrchestrator:
-    def __init__(self, distributor: DistributionInterface, data_source: DataSourceInterface = None):
+    def __init__(self, distributor: DistributionInterface,
+                 data_source: DataSourceInterface | None = None):
         # Dependencies are injected via the constructor
         self.data_source = data_source or MetricsSiteScraper()
         self.normalizer = DataNormalizer()

@@ -8,7 +8,7 @@ import time
 import requests
 
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from src.config import get_credentials_config, get_scraper_config
 from src.data.data_source import DataSourceInterface
@@ -22,30 +22,47 @@ class ScraperDataError(Exception):
 
 
 class MetricsSiteScraper(DataSourceInterface):
-    def __init__(self):
+    def __init__(self, interactive: bool = False):
         self.config = get_scraper_config()
         self.credentials = get_credentials_config()["scraper"]
         self.session = requests.Session()
+        # Interactive runs have a human waiting on the dashboard, so they fail
+        # fast; the unattended scheduled run stays patient and rides out a slow
+        # morning. Resolved once here so the whole run uses one budget.
+        self.timeout_seconds, self.retry_config = self._resolve_budget(interactive)
+
+    def _resolve_budget(self, interactive: bool) -> tuple:
+        timeout = self.config["timeout_seconds"]
+        retry_config = self.config.get("retry", {})
+        if interactive:
+            overrides = self.config.get("interactive", {})
+            timeout = overrides.get("timeout_seconds", timeout)
+            retry_config = overrides.get("retry", retry_config)
+        return timeout, retry_config
 
     def _retry(self, func, *args, **kwargs):
-        retry_cfg = self.config["retry"]
-        last_error = None
-        for attempt in range(1, retry_cfg["max_attempts"] + 1):
+        retry_cfg = self.retry_config
+        max_attempts = int(retry_cfg["max_attempts"])
+        attempt = 0
+        # Re-raise on the final attempt rather than accumulating the error and
+        # raising after the loop: one attempt always happens, so a configured 0
+        # needs no clamp and there is no unreachable fall-through to guard.
+        while True:
+            attempt += 1
             try:
                 return func(*args, **kwargs)
             except (ScraperAuthError, ScraperDataError, requests.RequestException) as exc:
-                last_error = exc
-                print(f"[Scraper] Attempt {attempt}/{retry_cfg['max_attempts']} failed: {exc}")
-                if attempt < retry_cfg["max_attempts"]:
-                    time.sleep(retry_cfg["delay_seconds"])
-        raise last_error
+                print(f"[Scraper] Attempt {attempt}/{max_attempts} failed: {exc}")
+                if attempt >= max_attempts:
+                    raise
+                time.sleep(retry_cfg["delay_seconds"])
 
     def _fetch_challenge(self, email: str) -> dict:
         url = self.config["base_url"] + self.config["login_challenge_path"]
         response = self.session.get(
             url,
             params={"email": email},
-            timeout=self.config["timeout_seconds"],
+            timeout=self.timeout_seconds,
         )
         if response.status_code != 200:
             raise ScraperAuthError(f"Login-challenge request failed with status {response.status_code}")
@@ -69,6 +86,14 @@ class MetricsSiteScraper(DataSourceInterface):
     def _encrypt_payload(public_key_pem: str, plaintext: dict) -> str:
         # Mirrors the site's own x5()/lD(): RSA-OAEP-SHA256 over compact JSON, base64-encoded.
         public_key = serialization.load_pem_public_key(public_key_pem.encode("utf-8"))
+        # The PEM decides the key type, and only RSA keys can encrypt. If the
+        # site ever switches schemes, say so plainly instead of failing with an
+        # AttributeError on a key class nobody expected.
+        if not isinstance(public_key, rsa.RSAPublicKey):
+            raise ScraperAuthError(
+                f"Login challenge returned a {type(public_key).__name__}, "
+                f"expected an RSA public key"
+            )
         plaintext_bytes = json.dumps(plaintext, separators=(",", ":")).encode("utf-8")
         ciphertext = public_key.encrypt(
             plaintext_bytes,
@@ -98,7 +123,7 @@ class MetricsSiteScraper(DataSourceInterface):
         response = self.session.post(
             url,
             json={"keyId": challenge["keyId"], "encryptedPayload": encrypted_payload},
-            timeout=self.config["timeout_seconds"],
+            timeout=self.timeout_seconds,
         )
         if response.status_code != 200:
             raise ScraperAuthError(f"Login request failed with status {response.status_code}")
@@ -117,7 +142,7 @@ class MetricsSiteScraper(DataSourceInterface):
         response = self.session.get(
             url,
             headers={"Authorization": f"Bearer {token}"},
-            timeout=self.config["timeout_seconds"],
+            timeout=self.timeout_seconds,
         )
         if response.status_code != 200:
             raise ScraperDataError(f"NAV request failed with status {response.status_code}")

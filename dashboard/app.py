@@ -5,7 +5,6 @@
 # a bare terminal window. Does not change how the pipeline itself works -
 # src/main.py (plain terminal mode) still works exactly as before.
 
-import io
 import os
 import re
 import sys
@@ -17,17 +16,24 @@ from pathlib import Path
 
 import schedule
 import yaml
-from flask import Flask, jsonify, request, send_from_directory, render_template
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_DIR = PROJECT_ROOT / "archives"
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config import CONFIG_DIR, get_distribution_config  # noqa: E402
+from src.config import CONFIG_DIR, get_distribution_config, normalize_run_time  # noqa: E402
+from src.data.metrics_scraper import MetricsSiteScraper  # noqa: E402
 from src.distribution.email_distributor import EmailDistributor  # noqa: E402
 from src.orchestrator.pipeline import ReportPipelineOrchestrator  # noqa: E402
 
 app = Flask(__name__)
+
+
+# sys.__stdout__ is None when the process has no console attached (launched via
+# pythonw.exe, or with stdout detached). Resolve it once here so the logging
+# path can never raise on a None attribute.
+TERMINAL = sys.__stdout__ or open(os.devnull, "w")
 
 LOCK = threading.RLock()
 LOG_BUFFER = deque(maxlen=1000)
@@ -42,8 +48,8 @@ def log(msg: str) -> None:
     ts = datetime.now().strftime("%H:%M:%S")
     with LOCK:
         LOG_BUFFER.append({"ts": ts, "line": msg})
-    sys.__stdout__.write(f"{msg}\n")
-    sys.__stdout__.flush()
+    TERMINAL.write(f"{msg}\n")
+    TERMINAL.flush()
 
 
 class _TeeStdout:
@@ -55,7 +61,7 @@ class _TeeStdout:
         self._linebuf = ""
 
     def write(self, s):
-        sys.__stdout__.write(s)
+        TERMINAL.write(s)
         self._linebuf += s
         while "\n" in self._linebuf:
             line, self._linebuf = self._linebuf.split("\n", 1)
@@ -64,13 +70,14 @@ class _TeeStdout:
                     LOG_BUFFER.append({"ts": datetime.now().strftime("%H:%M:%S"), "line": line})
 
     def flush(self):
-        sys.__stdout__.flush()
+        TERMINAL.flush()
 
 
-def run_pipeline_job():
+def run_pipeline_job(interactive: bool = False):
     """Runs one full pipeline execution (scrape -> format -> archive ->
     email). Safe to call from the scheduler thread or a manual '/api/run-now'
-    request; refuses to overlap with an already-running job."""
+    request; refuses to overlap with an already-running job. `interactive`
+    selects the short retry budget - the caller decides, not this function."""
     with LOCK:
         if STATE["running"]:
             log("[Dashboard] Run requested but a run is already in progress - skipped.")
@@ -78,8 +85,9 @@ def run_pipeline_job():
         STATE["running"] = True
 
     started = datetime.now()
-    log(f"=== Run started {started.strftime('%Y-%m-%d %H:%M:%S')} ===")
-    result = {"started": started.isoformat(), "status": "running"}
+    trigger = "manual" if interactive else "scheduled"
+    log(f"=== Run started {started.strftime('%Y-%m-%d %H:%M:%S')} ({trigger}) ===")
+    result = {"started": started.isoformat(), "status": "running", "trigger": trigger}
 
     old_stdout = sys.stdout
     try:
@@ -87,10 +95,12 @@ def run_pipeline_job():
         recipients = dist_cfg["recipients"]
         result["recipients"] = recipients
 
-        # interactive=True: someone is watching the dashboard, so use the short
-        # retry budget from distribution.yaml rather than the patient one the
-        # unattended 08:00 run gets.
-        pipeline = ReportPipelineOrchestrator(distributor=EmailDistributor(interactive=True))
+        # Both collaborators take the same budget: a manual click should fail
+        # fast at every stage, not just the email one.
+        distributor = EmailDistributor(interactive=interactive)
+        data_source = MetricsSiteScraper(interactive=interactive)
+        pipeline = ReportPipelineOrchestrator(distributor=distributor,
+                                              data_source=data_source)
         sys.stdout = _TeeStdout()
         try:
             pipeline.run_pipeline(recipient_list=recipients)
@@ -110,17 +120,6 @@ def run_pipeline_job():
             STATE["last_run"] = result
 
 
-def _normalize_time(t: str) -> str:
-    """The `schedule` library requires a zero-padded HH:MM (e.g. '09:00'),
-    but distribution.yaml historically held '9:00'. Normalize so both forms
-    work instead of crashing the scheduler on startup."""
-    parts = t.strip().split(":")
-    if len(parts) >= 2 and parts[0].isdigit():
-        parts[0] = parts[0].zfill(2)
-        return ":".join(parts)
-    return t
-
-
 def setup_schedule():
     """(Re)builds the `schedule` job list from distribution.yaml's run_time.
     Called at startup and whenever the dashboard saves a new schedule."""
@@ -128,8 +127,9 @@ def setup_schedule():
     dist_cfg = get_distribution_config()["email"]
     run_time = dist_cfg.get("run_time")
     if run_time:
-        run_time = _normalize_time(run_time)
-        schedule.every().day.at(run_time).do(run_pipeline_job)
+        run_time = normalize_run_time(run_time)
+        # Unattended: nobody is waiting, so keep the patient retry budget.
+        schedule.every().day.at(run_time).do(run_pipeline_job, interactive=False)
         log(f"[Scheduler] Daily run scheduled for {run_time}.")
     else:
         log("[Scheduler] No run_time configured - manual runs only.")
@@ -173,7 +173,9 @@ def api_run_now():
     with LOCK:
         if STATE["running"]:
             return jsonify({"ok": False, "error": "A run is already in progress."}), 409
-    threading.Thread(target=run_pipeline_job, daemon=True).start()
+    # Someone clicked and is watching: short budget, fail fast, free the slot.
+    threading.Thread(target=run_pipeline_job, kwargs={"interactive": True},
+                     daemon=True).start()
     return jsonify({"ok": True})
 
 
@@ -246,7 +248,7 @@ def api_config_post():
         run_time = (data["run_time"] or "").strip()
         if run_time and not RUN_TIME_RE.match(run_time):
             return jsonify({"ok": False, "error": "run_time must be HH:MM in 24h format."}), 400
-        full["email"]["run_time"] = _normalize_time(run_time) if run_time else None
+        full["email"]["run_time"] = normalize_run_time(run_time) if run_time else None
 
     with open(path, "w", encoding="utf-8") as f:
         yaml.safe_dump(full, f, sort_keys=False, allow_unicode=True)

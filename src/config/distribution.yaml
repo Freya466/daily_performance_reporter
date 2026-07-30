@@ -1,11 +1,17 @@
 enabled_channels:
-  - email
+- email
 email:
-  sender: placeholder@example.com
+  sender: data@linkidgecapital.com
   recipients:
-    - placeholder@example.com
-  run_time: "9:00"
+  - freyai88@163.com
+  run_time: '13:57'
+  max_emails_per_day: 100
 retry:
   max_attempts: 3
   delay_seconds: 10
 delivery_timeout_seconds: 120
+interactive:
+  retry:
+    max_attempts: 1
+    delay_seconds: 0
+  delivery_timeout_seconds: 30

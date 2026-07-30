@@ -3,9 +3,11 @@ from abc import ABC, abstractmethod
 import smtplib
 import ssl
 import time
+
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
+
 from src.config import get_distribution_config, get_credentials_config
 from src.distribution.email_quota import DailyEmailQuota
 
@@ -54,7 +56,7 @@ def _insert_banner(html: str, banner: str) -> str:
 class DistributionInterface(ABC):
     @abstractmethod
     def distribute(self, recipients: list, html_content: bytes,
-                   pdf_content: bytes = None, pdf_error: str = None) -> None:
+                   pdf_content: bytes | None = None, pdf_error: str | None = None) -> None:
         pass
 
 class EmailDistributor(DistributionInterface):
@@ -85,12 +87,16 @@ class EmailDistributor(DistributionInterface):
         # the connection, so honour an explicit use_ssl flag and fall back to the port.
         port = int(smtp_config['smtp_port'])
         use_ssl = smtp_config.get('use_ssl', port == 465)
-        max_attempts = retry_config.get("max_attempts", 1)
+        max_attempts = int(retry_config.get("max_attempts", 1))
         delay_seconds = retry_config.get("delay_seconds", 0)
         context = ssl.create_default_context()
-        last_error = None
+        attempt = 0
 
-        for attempt in range(1, max_attempts + 1):
+        # Re-raise on the final attempt rather than accumulating the error and
+        # raising after the loop: one attempt always happens, so a configured 0
+        # needs no clamp and there is no unreachable fall-through to guard.
+        while True:
+            attempt += 1
             print(f"[Email API] Connecting to {smtp_config['smtp_server']}:{port} "
                   f"({'implicit TLS' if use_ssl else 'STARTTLS'}, timeout {timeout}s), "
                   f"attempt {attempt}/{max_attempts}...")
@@ -110,15 +116,14 @@ class EmailDistributor(DistributionInterface):
                 if not _is_transient(exc):
                     print(f"[Email API] Permanent failure, not retrying: {type(exc).__name__}: {exc}")
                     raise
-                last_error = exc
                 print(f"[Email API] Attempt {attempt}/{max_attempts} failed: "
                       f"{type(exc).__name__}: {exc}")
-                if attempt < max_attempts:
-                    time.sleep(delay_seconds)
-        raise last_error
+                if attempt >= max_attempts:
+                    raise
+                time.sleep(delay_seconds)
 
     def distribute(self, recipients: list, html_content: bytes,
-                   pdf_content: bytes = None, pdf_error: str = None) -> None:
+                   pdf_content: bytes | None = None, pdf_error: str | None = None) -> None:
         distribution_config = get_distribution_config()
         email_config = distribution_config["email"]
         smtp_config = get_credentials_config()["email"]

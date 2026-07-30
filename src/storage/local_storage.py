@@ -2,6 +2,7 @@
 import os
 from datetime import datetime
 
+
 class ReportStorage:
     def __init__(self, base_dir: str = "archives"):
         self.base_dir = base_dir
